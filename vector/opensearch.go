@@ -86,10 +86,11 @@ func CreateIndex(name string) (err error) {
 		return
 	}
 
-	_, err = req.Do(ctx, client)
+	resp, err := req.Do(ctx, client)
 	if err != nil {
 		return err
 	}
+	defer resp.Body.Close()
 
 	return
 }
@@ -117,10 +118,11 @@ func SaveDocument(indexName string, document io.Reader) (err error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 
-	_, err = req.Do(ctx, client)
+	resp, err := req.Do(ctx, client)
 	if err != nil {
 		return
 	}
+	defer resp.Body.Close()
 
 	return
 }
@@ -183,6 +185,7 @@ func SemanticSearch(indexName string, originalText string, numHits int) (searchR
 	if err != nil {
 		return
 	}
+	defer resp.Body.Close()
 
 	err = json.NewDecoder(resp.Body).Decode(&searchResult)
 
