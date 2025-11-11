@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"goChatBot/chat"
 
 	"github.com/ollama/ollama/api"
 )
@@ -11,7 +12,7 @@ func main() {
 	fmt.Println("==========")
 
 	messages := []api.Message{}
-	if err := chat(messages); err != nil {
+	if err := chat.Chat(messages); err != nil {
 		fmt.Println(err)
 	}
 

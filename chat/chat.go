@@ -1,4 +1,4 @@
-package main
+package chat
 
 import (
 	"bufio"
@@ -7,6 +7,7 @@ import (
 	"os"
 	"strings"
 	"time"
+	"goChatBot/shared"
 
 	"github.com/ollama/ollama/api"
 )
@@ -38,7 +39,7 @@ func chatToOllama(messages []api.Message, client *api.Client) (updatedMessages [
 	return
 }
 
-func chat(messages []api.Message) error {
+func Chat(messages []api.Message) error {
 	for {
 		fmt.Print("> ")
 
@@ -57,7 +58,7 @@ func chat(messages []api.Message) error {
 
 		messages = append(messages, api.Message{Role: "user", Content: prompt})
 
-		client = GetOllamaClient()
+		client := shared.GetOllamaClient()
 		messages, err = chatToOllama(messages, client)
 		fmt.Print("\n\n")
 
