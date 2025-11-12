@@ -7,11 +7,15 @@ import (
 	"bufio"
 	"fmt"
 	"goChatBot/chat"
+	"goChatBot/chunk"
 	"goChatBot/vector"
 	"os"
+	"strings"
 
 	"github.com/ollama/ollama/api"
 )
+
+var indexName = "test_1"
 
 func Chatbot() {
 	fmt.Println("Chat to AI - \"bye\" to quit")
@@ -28,8 +32,18 @@ func Chatbot() {
 	fmt.Println()
 }
 
+func RustBot() {
+	greeting := "Ask me a question about Rust"
+    fmt.Println()
+    fmt.Println(greeting)
+    fmt.Println(strings.Repeat("=", len(greeting)))
+    fmt.Println()
+
+	messages := []api.Message{}
+	chat.ChatKnowledge(messages)
+}
+
 func Vector() {
-	indexName := "test_1"
 	// vector.CreateIndex(indexName)
 
 	fmt.Println()
@@ -54,4 +68,62 @@ func Vector() {
 	}
 
 	fmt.Println()
+}
+
+func LoadKB() {
+	allFiles, err := os.ReadDir("kb")
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+
+	for _, dirEntry := range allFiles {
+		isKnowledge := dirEntry.Type().IsRegular() && dirEntry.Name()[(len(dirEntry.Name())-3):] == ".md"
+		if !isKnowledge {
+			continue
+		}
+
+		fmt.Println(dirEntry)
+		fullPath := fmt.Sprintf("kb/%s", dirEntry.Name()) //"%s/%s", os.Getwd(), dirEntry.Name())
+		fileBytes, err := os.ReadFile(fullPath)
+		if err != nil {
+			fmt.Println(err)
+			return
+		}
+		fileContent := string(fileBytes)
+
+		chunkedDocument := chunk.ChunkMarkdownByHeadings(fileContent, 1)
+
+		for _, chunkedDoc := range chunkedDocument {
+			if err := vector.SaveEmbedding(indexName, chunkedDoc ); err != nil {
+				fmt.Println(err)
+				return
+			}
+		}
+	}
+}
+
+func Chunk() {
+	s := `
+# Heading 1
+adsfgh wertyu utreadsf ghjjkhugytrse adsfdgfh gjhyftdrswe wers dtyfuguyftdrsea dfxgcht.
+
+## Heading 2
+ash adfhd raluieh grfuiaeor gailbuar asfjbsfk  etoh e. asdjas asoidj sadpo! ajsbdlasofas
+asdsuifgas asfigais fas. uasidhsiafa? asiugdsauoifh   sa asdas.
+
+# Heading 1
+adsfgh wertyu utreadsf ghjjkhugytrse adsfdgfh gjhyftdrswe wers dtyfuguyftdrsea dfxgcht.
+
+| name | value |
+|------|-------|
+| one  | 1     |
+| two  | 2     |
+
+	`
+
+	chunks := chunk.ChunkTextPreservingSentences(s)
+	for i, c := range chunks {
+		fmt.Printf("%d : %s\n", i, c)
+	}
 }
